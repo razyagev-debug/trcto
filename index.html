@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>שלט טרקטור</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2f7d4f">
+<link rel="icon" href="icon-192.png">
+<style>
+  :root {
+    --bg: #f4f1ea;
+    --panel: #ffffff;
+    --text: #1f2421;
+    --muted: #6b716d;
+    --accent: #2f7d4f;
+    --accent-press: #1f5a37;
+    --danger: #c0392b;
+    --danger-press: #8e2a20;
+    --tool: #b7791f;
+    --tool-press: #8a5a14;
+    --border: #d9d4c7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161a17;
+      --panel: #212722;
+      --text: #eef1ee;
+      --muted: #9aa39c;
+      --accent: #3f9e66;
+      --accent-press: #2f7d4f;
+      --danger: #d4554a;
+      --danger-press: #a23b31;
+      --tool: #d1952f;
+      --tool-press: #a8741f;
+      --border: #333b35;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { margin: 0; overflow-y: auto; }
+  body { margin: 0; min-height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px;
+    gap: 16px;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: pan-y;
+    padding-bottom: 80px;
+  }
+  .btn { touch-action: none; }
+  header {
+    width: 100%;
+    max-width: 520px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  h1 { font-size: 1.3rem; margin: 0; }
+  #status { font-size: 0.95rem; color: var(--muted); }
+  #status.on { color: var(--accent); font-weight: 600; }
+  #connect {
+    border: none;
+    border-radius: 12px;
+    padding: 12px 18px;
+    font-size: 1rem;
+    font-weight: 600;
+    background: var(--accent);
+    color: #fff;
+    cursor: pointer;
+  }
+  #connect:active { background: var(--accent-press); }
+  main {
+    width: 100%;
+    max-width: 520px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 16px;
+  }
+  .panel h2 { margin: 0 0 12px; font-size: 1rem; color: var(--muted); font-weight: 600; }
+  .pad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 10px;
+    aspect-ratio: 1 / 1;
+    max-width: 340px;
+    margin: 0 auto;
+  }
+  .btn {
+    border: none;
+    border-radius: 16px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #fff;
+    background: var(--accent);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    min-height: 64px;
+  }
+  .btn .icon { font-size: 1.8rem; line-height: 1; }
+  .btn.pressed { background: var(--accent-press); transform: scale(0.97); }
+  .btn.tool { background: var(--tool); }
+  .btn.tool.pressed { background: var(--tool-press); }
+  .btn.stop { background: var(--danger); }
+  .btn.stop.pressed { background: var(--danger-press); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .up { grid-column: 2; grid-row: 1; }
+  .left { grid-column: 3; grid-row: 2; }
+  .right { grid-column: 1; grid-row: 2; }
+  .down { grid-column: 2; grid-row: 3; }
+  .center { grid-column: 2; grid-row: 2; }
+  .tools { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .tools .btn { min-height: 90px; }
+  #log { font-size: 0.85rem; color: var(--muted); min-height: 1.2em; text-align: center; }
+  .note { font-size: 0.85rem; color: var(--muted); line-height: 1.5; margin: 0; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>🚜 שלט טרקטור</h1>
+    <div id="status">לא מחובר</div>
+  </div>
+  <button id="connect">התחבר</button>
+</header>
+
+<main>
+  <section class="panel">
+    <h2>נסיעה והגה (מחזיקים לחוץ)</h2>
+    <div class="pad">
+      <button class="btn up" data-press="F" data-release="f" disabled><span class="icon">▲</span>קדימה</button>
+      <button class="btn right" data-press="R" data-release="r" disabled><span class="icon">▶</span>ימינה</button>
+      <button class="btn stop center" data-press="S" disabled><span class="icon">■</span>עצור</button>
+      <button class="btn left" data-press="L" data-release="l" disabled><span class="icon">◀</span>שמאלה</button>
+      <button class="btn down" data-press="B" data-release="b" disabled><span class="icon">▼</span>אחורה</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>שסתומים (כל לחיצה מזיזה 5 מעלות)</h2>
+    <div class="tools">
+      <button class="btn tool" data-press="X" disabled><span class="icon">💪▼</span>זרוע למטה</button>
+      <button class="btn tool" data-press="Y" disabled><span class="icon">🪣▼</span>כף נפתחת</button>
+      <button class="btn tool" data-press="U" disabled><span class="icon">💪▲</span>זרוע למעלה</button>
+      <button class="btn tool" data-press="W" disabled><span class="icon">🪣▲</span>כף נסגרת</button>
+    </div>
+  </section>
+
+  <div id="log"></div>
+  <p class="note">עובד ב-Chrome באנדרואיד או במחשב. באייפון זה לא עובד. במחשב אפשר גם עם החיצים במקלדת, Z/A לזרוע (למטה/למעלה), X/S לכף (נפתחת/נסגרת) ורווח לעצירה.</p>
+</main>
+
+<script>
+  const UART_SERVICE = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
+  const UART_CHARS = [
+    "6e400003-b5a3-f393-e0a9-e50e24dcca9e",
+    "6e400002-b5a3-f393-e0a9-e50e24dcca9e"
+  ];
+
+  const statusEl = document.getElementById("status");
+  const connectBtn = document.getElementById("connect");
+  const logEl = document.getElementById("log");
+  const buttons = Array.from(document.querySelectorAll(".btn"));
+
+  let device = null;
+  let writeChar = null;
+  let queue = Promise.resolve();
+  const encoder = new TextEncoder();
+
+  function setConnected(on) {
+    statusEl.textContent = on ? "מחובר" : "לא מחובר";
+    statusEl.classList.toggle("on", on);
+    connectBtn.textContent = on ? "התנתק" : "התחבר";
+    buttons.forEach(b => { b.disabled = !on; b.classList.remove("pressed"); });
+  }
+
+  function send(cmd) {
+    if (!writeChar) return;
+    const data = encoder.encode(cmd + "\n");
+    queue = queue.then(() => {
+      if (writeChar.properties.writeWithoutResponse && writeChar.writeValueWithoutResponse) {
+        return writeChar.writeValueWithoutResponse(data);
+      }
+      return writeChar.writeValue(data);
+    }).catch(err => { logEl.textContent = "שגיאה בשליחה: " + err.message; });
+  }
+
+  async function connect() {
+    if (!navigator.bluetooth) {
+      logEl.textContent = "הדפדפן הזה לא תומך ב-Bluetooth. נסה Chrome באנדרואיד או במחשב.";
+      return;
+    }
+    try {
+      logEl.textContent = "מחפש מיקרוביט...";
+      device = await navigator.bluetooth.requestDevice({
+        filters: [{ namePrefix: "BBC" }],
+        optionalServices: [UART_SERVICE]
+      });
+      device.addEventListener("gattserverdisconnected", () => {
+        writeChar = null;
+        setConnected(false);
+        logEl.textContent = "החיבור נותק";
+      });
+      logEl.textContent = "מתחבר...";
+      const server = await device.gatt.connect();
+      const service = await server.getPrimaryService(UART_SERVICE);
+      writeChar = null;
+      for (const uuid of UART_CHARS) {
+        try {
+          const c = await service.getCharacteristic(uuid);
+          if (c.properties.write || c.properties.writeWithoutResponse) { writeChar = c; break; }
+        } catch (e) {}
+      }
+      if (!writeChar) throw new Error("לא נמצא ערוץ שליחה במיקרוביט");
+      setConnected(true);
+      logEl.textContent = "";
+    } catch (err) {
+      setConnected(false);
+      logEl.textContent = "לא התחבר: " + err.message;
+    }
+  }
+
+  connectBtn.addEventListener("click", () => {
+    if (device && device.gatt.connected) {
+      send("S");
+      queue.then(() => device.gatt.disconnect());
+    } else {
+      connect();
+    }
+  });
+
+  buttons.forEach(btn => {
+    const press = btn.dataset.press;
+    const release = btn.dataset.release;
+    let down = false;
+    const start = e => {
+      e.preventDefault();
+      if (btn.disabled || down) return;
+      down = true;
+      btn.classList.add("pressed");
+      if (btn.setPointerCapture && e.pointerId !== undefined) btn.setPointerCapture(e.pointerId);
+      send(press);
+    };
+    const end = e => {
+      if (!down) return;
+      down = false;
+      btn.classList.remove("pressed");
+      if (release) send(release);
+    };
+    btn.addEventListener("pointerdown", start);
+    btn.addEventListener("pointerup", end);
+    btn.addEventListener("pointercancel", end);
+    btn.addEventListener("lostpointercapture", end);
+    btn.addEventListener("contextmenu", e => e.preventDefault());
+  });
+
+  const keys = {
+    ArrowUp: ["F", "f"], ArrowDown: ["B", "b"],
+    ArrowRight: ["R", "r"], ArrowLeft: ["L", "l"],
+    z: ["X", null], Z: ["X", null], a: ["U", null], A: ["U", null],
+    x: ["Y", null], X: ["Y", null], s: ["W", null], S: ["W", null],
+    " ": ["S", null]
+  };
+  const held = new Set();
+  document.addEventListener("keydown", e => {
+    const k = keys[e.key];
+    if (!k || !writeChar) return;
+    e.preventDefault();
+    if (held.has(e.key)) return;
+    held.add(e.key);
+    send(k[0]);
+  });
+  document.addEventListener("keyup", e => {
+    const k = keys[e.key];
+    if (!k) return;
+    held.delete(e.key);
+    if (k[1] && writeChar) send(k[1]);
+  });
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
